@@ -1,6 +1,6 @@
-# TransitFlow APC
+# MetroFlow APC
 
-Repositorio: [andres-4uni/transitflow-apc](https://github.com/andres-4uni/transitflow-apc).
+Repositorio: [andres-4uni/metroflow-apc](https://github.com/andres-4uni/metroflow-apc).
 
 Prototipo universitario de conteo de pasajeros. Procesamiento local en notebook
 sin GPU; no almacena frames, rostros ni videos de salida. El modo normal publica
@@ -16,8 +16,8 @@ No modifica los defaults ni la calibración del contador.
 ## Instalación (Python 3.11)
 
 ```sh
-git clone https://github.com/andres-4uni/transitflow-apc.git
-cd transitflow-apc
+git clone https://github.com/andres-4uni/metroflow-apc.git
+cd metroflow-apc
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'

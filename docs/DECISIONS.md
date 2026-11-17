@@ -1,18 +1,17 @@
 # Decisiones
 
-## Nombre del repositorio — 2026-10-16
+## Nombre del proyecto y repositorio — 2026-11-16
 
-- El repositorio GitHub pasa de `transport-cam-counter` a `transitflow-apc`;
-  `origin` usa `https://github.com/andres-4uni/transitflow-apc.git`.
-- README identifica el proyecto como TransitFlow APC y usa la nueva URL para
-  clonar. Se conservan las rutas y decisiones históricas de este documento y
-  PROGRESS, así como los resultados de evaluaciones y benchmarks.
-- El nombre de distribución Python `apc-metro`, el módulo `apc` y los rótulos
-  APC Metro del dashboard se mantienen: el cambio afecta al repositorio, sin
-  modificar instalación, lógica, parámetros ni funcionamiento.
+- La marca visible pasa a **MetroFlow APC** y el repositorio GitHub usa el nombre
+  `metroflow-apc`, con URL `https://github.com/andres-4uni/metroflow-apc.git`.
+- README, comandos de clonación, enlaces y referencias documentales usan ese
+  nombre. El dashboard lo muestra en el título de la pestaña y en su cabecera.
+- Se conservan el nombre de distribución Python `apc-metro`, el módulo `apc` y
+  los identificadores/AP del firmware validado: son interfaces técnicas que no
+  contienen la marca reemplazada. No se altera lógica, configuración ni calibración.
 - La carpeta local existente no se renombra; conserva las rutas del entorno
   virtual y de los archivos locales ignorados. Los clones nuevos usan el nombre
-  `transitflow-apc`.
+  `metroflow-apc`.
 
 ## Hito 1 — 2026-09-30
 - Usar la raíz existente como `apc-metro/`, sin duplicar carpetas.

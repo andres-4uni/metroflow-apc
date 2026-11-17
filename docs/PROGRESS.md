@@ -879,9 +879,10 @@ La regresión completa anterior de auditoría conserva **339 passed in 15.95s**.
 
 ## Renombrado del repositorio — 2026-10-16
 
-- `origin` actualizado a `https://github.com/andres-4uni/transitflow-apc.git`
+- `origin` actualizado al repositorio del proyecto (URL vigente:
+  `https://github.com/andres-4uni/metroflow-apc.git`)
   para fetch y push; acceso a `main` comprobado con `git ls-remote`.
-- README actualizado a TransitFlow APC, con enlace y comandos de clonación.
+- README actualizado con el nombre del proyecto, enlace y comandos de clonación.
   Conservadas las referencias históricas, el nombre del paquete Python, la
   carpeta local, el código y las configuraciones. Cambios previos preparados
   en AGENTS.md y configs/default.yaml excluidos del commit de esta tarea.
@@ -892,7 +893,7 @@ La regresión completa anterior de auditoría conserva **339 passed in 15.95s**.
   con código 0; demo sintética: 12 frames, sin cámara, YOLO ni imágenes guardadas.
   Los 11,91 FPS incluyen el ritmo artificial y no son un benchmark de inferencia.
 - GitHub rechazó el push directo a `main` (GH013): la rama está protegida y
-  exige pull request. Se publica el cambio en `docs/rename-transitflow-apc`
+  exige pull request. Se publica el cambio en una rama de documentación
   para revisión; la integración a `main` queda pendiente del flujo protegido.
 
 ## Firmware propio ESP32 — 2026-10-21
@@ -1096,3 +1097,24 @@ La regresión completa anterior de auditoría conserva **339 passed in 15.95s**.
   **Pendiente tras carcasa:** detecciones/IDs reales, FPS bajo carga, latencia,
   estabilidad y encuadre. Calibración/precisión de conteo requieren una etapa
   posterior con referencia manual; no se declaran resueltas por estos tests.
+
+## Nombre MetroFlow APC — 2026-11-16
+
+- Repositorio renombrado desde la configuración de GitHub a
+  **andres-4uni/metroflow-apc**; nombre y URL nuevos comprobados en el navegador.
+  `origin` actualizado para fetch/push y acceso confirmado con `git ls-remote`.
+- README, clonación, enlaces y contexto de hardware actualizados. Dashboard con
+  **MetroFlow APC** en el título de pestaña, cabecera y título visible. Búsqueda
+  global sin referencias restantes a la marca anterior en los archivos del proyecto;
+  el historial Git se conserva. Decisión de nombre registrada en DECISIONS.
+- Primera suite dentro del sandbox: 342 aprobadas, 21 fallidas y 2 errores;
+  las pruebas HTTP no podían abrir sockets locales. Repetición con sockets
+  autorizados: **364 passed, 1 failed in 35.17s**. El fallo restante es previo:
+  `test_esp32_profile_keeps_calibration_and_selects_existing_stream_without_opening`
+  espera la URL mDNS versionada, pero el perfil local ya usa una IP. Se conserva
+  esa edición del usuario, al igual que AGENTS.md y configs/default.yaml.
+- AppTest ejecutado además con servicios simulados: título y cabecera MetroFlow
+  comprobados, sin excepciones. `run_demo.py --help` y `git diff --check` correctos.
+  Sin nuevas dependencias ni cambios en conteo, firmware o calibración.
+- Siguiente: continuar la demo ESP32 con el perfil local existente; la diferencia
+  entre ese perfil y el esperado por el test sigue pendiente fuera de este renombrado.

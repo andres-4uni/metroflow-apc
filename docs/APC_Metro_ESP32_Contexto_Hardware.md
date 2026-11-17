@@ -163,7 +163,7 @@ autonomía, consumo, calidad de conteo y estabilidad durante horas.
 
 ## 5. Relación con APC Metro (contexto previo, no nueva validación)
 
-Repositorio actual: **andres-4uni/transitflow-apc**, público; carpeta local
+Repositorio actual: **andres-4uni/metroflow-apc**, público; carpeta local
 `transport-cam-counter`. Historial desarrollado por Codex local en VS Code.
 
 La arquitectura existente contempla fuentes intercambiables de **archivo, webcam y HTTP/RTSP** seleccionadas por YAML, procesamiento local por **Python 3.11 + OpenCV + YOLOv8n (`person`) + ByteTrack**, conteo por cruce de línea/banda, telemetría numérica y dashboard Streamlit. Existe un modo opcional/local de visualización anotada para la demo. **Confirmar implementación y estado actuales leyendo código y `docs/PROGRESS.md`.**
