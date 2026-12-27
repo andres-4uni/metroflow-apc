@@ -11,7 +11,7 @@ from apc.publisher.client import (apply_calibration, fetch_calibration, fetch_sa
                                   fetch_video_status, save_calibration)
 
 
-st.set_page_config(page_title="APC Metro · Ocupación", page_icon="🚇", layout="wide")
+st.set_page_config(page_title="MetroFlow APC · Ocupación", page_icon="🚇", layout="wide")
 config = load_config(os.environ.get("APC_CONFIG", str(Path(__file__).resolve().parents[1] / "configs/default.yaml")))
 st.markdown("""
 <style>
@@ -30,8 +30,8 @@ st.markdown("""
 .flow {font-size:14px; margin-top:18px; color:#344257;}
 </style>
 """, unsafe_allow_html=True)
-st.caption("APC METRO / PROTOTIPO DE AULA")
-st.title("Ocupación por vagón")
+st.caption("METROFLOW APC / PROTOTIPO DE AULA")
+st.title("MetroFlow · Ocupación por vagón")
 st.write("Un vistazo al tren para distribuir mejor a los pasajeros.")
 
 

@@ -273,3 +273,82 @@ continúa informando error de cierre, como antes de la corrección.
 - La regresión 720p es sintética con detector simulado; verifica coordenadas,
   eventos y ausencia de mutación del frame. No prueba recall YOLO, identidad de
   personas, precisión APC ni hardware físico. La precisión sigue pendiente.
+
+## Firmware propio de cámara — 2026-10-21
+
+- Checkpoint físico comunicado por el usuario el 21-10: firmware propio instalado,
+  portal corregido conecta al hotspot, LED fijo, mDNS, capture y MJPEG funcionan.
+  check_stream/StreamSource recibe 60 frames 320×240 en 2,232 s (26,88 FPS),
+  **sin medir YOLO ni conteo**. Esperando carcasa: no se exigen nuevas pruebas
+  físicas ni se cambia firmware/calibración. Matriz de pruebas adicionales en
+  [la guía](../firmware/esp32-camera/README.md): casa, iPhone 16 Pro Max, arranque
+  powerbank, LED/BOOT, cambios de red, ausencia, borrado, aislamiento y estabilidad.
+- `/stream` en 81 confirmado en fuente y por el usuario en OV3660 real. El agente
+  solo ejecutó transporte sintético en el Mac. Faltan tasa sostenida, inferencia
+  física, latencia, calidad/encuadre APC, consumo, autonomía y temperatura.
+  QVGA inicial reproduce el ejemplo; no garantiza resolución suficiente para YOLO.
+- No se conoce versión/sketch exacto del firmware anterior grabado. Se conserva
+  referencia oficial 3.3.12 reproducible, no copia binaria exacta de la flash.
+- LED comparte GPIO21 con CS microSD: tarjeta/SD excluidos. BOOT/GPIO0 también
+  selecciona modo ROM al reset: solo debe mantenerse 3/10 s **en ejecución** y
+  soltarse para actuar. No hay firmware que impida el strapping previo al arranque.
+- Una sola red persistente. Wi-Fi 2,4 GHz, personal o abierta; sin WPA Enterprise,
+  portales de red destino, TLS, IPv6 ni roaming multirred. Evitar red destino
+  192.168.4.0/24 por conflicto con AP. Escaneo es una instantánea; recargar/reabrir
+  setup para actualizarlo, o escribir SSID manualmente. No hay portal cautivo DNS.
+- La clave AP privada reside en el binario y las de redes en NVS **sin cifrado**;
+  lectura física de flash puede exponerlas. Borrado es lógico, no forense. Quien
+  conoce la clave AP tiene acceso al portal; HTTP no añade TLS. No se activan
+  secure boot/eFuses. Cambiar clave AP perdida requiere recompilar/subir por USB.
+- Video/panel HTTP sin autenticación en la LAN, igual que el ejemplo. Usar red
+  privada y sin reenvíos de 80/81, DMZ ni túneles. No ofrece aislamiento de usuarios
+  dentro de esa LAN. El firmware no configura firewall del router ni puede
+  garantizar su configuración. No se añaden cloud, UPnP, routing ni NAT.
+- Bonjour depende de multicast y del router; `.local` no garantiza descubrimiento.
+  Serial y lista DHCP del router son los respaldos. Hotspot del iPhone requiere
+  Maximizar compatibilidad para 2,4 GHz; acceso Mac→ESP confirmado en el hotspot
+  del checkpoint. La prueba no garantiza disponibilidad en otras redes.
+- HTTP de streaming oficial sirve un lector prolongado por servidor: cerrar
+  streaming del navegador antes de abrir APC. Cerrar un lector lento al entrar
+  en setup puede tardar unos segundos por timeout; no afecta la temporización
+  del LED durante streaming estable. Reintentos HTTP no corrigen fallos de sensor.
+  StreamSource Python conserva su contrato de terminar ante caída: reiniciar APC
+  después de recuperar Wi-Fi; no hay reconexión transparente añadida al pipeline.
+- POST del portal: reproducido en Chrome local el origen null inducido por
+  no-referrer, corregida la política a same-origin sin aceptar null ni retirar
+  CSRF. No se conoce el encabezado exacto del intento físico previo; ese mecanismo
+  explica el rechazo local. La prueba posterior del usuario confirma conexión y
+  video con la corrección. Reabrir la página tras upload; páginas de sesiones anteriores
+  se rechazan por token distinto. Los códigos de rechazo permiten confirmar la
+  causa sin capturar cabeceras/cuerpo ni publicar credenciales.
+- Los tests con Chrome usan datos sintéticos y el formulario/cabeceras del
+  controlador real, pero un servidor HTTP del Mac decodifica el POST. El parser
+  WebServer del core fue inspeccionado y compilado para ESP32, no ejecutado en
+  hardware durante esta corrección. Si Chrome/Chromium no está instalado, esos
+  dos tests adicionales se omiten; los tests C++ de validación se mantienen.
+
+## Integración preparada mientras falta carcasa — 2026-10-21
+
+- Configuración ESP32 lista sobre el StreamSource existente. Sin nueva sesión
+  física del agente: recepción del checkpoint es evidencia del usuario. YOLO/
+  ByteTrack se ejecutaron con MJPEG sintético en CPU, no personas de esta cámara.
+  Cajas/IDs/cruces/estelas se comprobaron con respuestas de detector simuladas y
+  el resto del pipeline real, incluida API y AppTest; no se certifica recall ni
+  identidad física. Pesos locales requeridos, sin descarga automática; el test
+  real YOLO se omite si no existen (en este Mac sí existen).
+- Esperar carcasa antes de detección física, latencia/estabilidad y evaluación de
+  encuadre. Conteos del perfil usan valores sin calibración y son provisionales.
+  No se ajustaron líneas, bandas, sentidos, ROI, filtros ni tracker. Controles del
+  dashboard disponibles, pero no mover/guardar en esta etapa. Video local opcional
+  por perfil; sin guardado de frames. Firmware validado sin tocar.
+- --metrics ofrece tasas estimadas: capture_fps usa delta índice/timestamp de
+  captura entre frames recibidos por el consumidor; incluye reemplazos de cola
+  en ese intervalo, no frames previos al primero ni posteriores al último. No es
+  FPS del sensor ni latencia; timestamp Unix puede saltar y sesgarlo (no creciente
+  produce null). inference_fps es throughput observado, con espera/primera
+  inferencia, mientras yolo_inference_ms_mean mide solo la etapa Ultralytics.
+  Tracking inicial puede ser cero hasta instalar el wrapper del callback.
+- No hay benchmark vivo con warmup ni nuevos resultados físicos de inferencia.
+  Los FPS del dashboard conservan el promedio histórico; publicación JPEG local
+  a 10 FPS no limita la captura ni certifica visualización a la misma tasa.
+  Usar un lector de stream a la vez; no abrir check_stream simultáneo a APC.

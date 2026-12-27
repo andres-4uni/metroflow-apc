@@ -1,5 +1,36 @@
 # Progreso
 
+## Cierre del semestre — 2026-12-27
+
+- La versión más reciente estaba en `feat/esp32-camera-setup`. La entrega
+  conserva ese historial, incluido el cambio de nombre a MetroFlow APC.
+- Se guardaron los ajustes pendientes de las instrucciones y del YAML general.
+  La IP del hotspot y las guías visibles del ensayo pasaron a una copia local
+  ignorada. El perfil compartido vuelve a pasar la prueba de integración ESP32.
+- `.venv/bin/python -m pytest -q` completó **365 pruebas** en 34,71 s con los
+  pesos locales, el servidor HTTP de prueba y los ensayos de firmware en el Mac.
+  No se conectó la placa. Los límites de la validación física siguen vigentes.
+- Se clonó la rama publicada en GitHub en un directorio vacío. Se descargaron
+  Python 3.11.15, las dependencias de `requirements-lock.txt` y los pesos oficiales
+  de YOLOv8n. `uv pip check` confirmó 63 paquetes compatibles. La suite completa
+  en esa copia dio **365 pruebas aprobadas en 27,85 s**, sin omisiones.
+- La simulación de 120 frames terminó con 1 entrada, 1 salida y ocupación 0.
+  Se verificaron el arranque de Streamlit, la telemetría y la vista MJPEG local.
+  El AVI recreado tiene el mismo SHA-256 que el sintético histórico. YOLO y
+  ByteTrack procesaron sus 80 frames sin cruces, como se esperaba.
+- Se contrastó el resumen agregado de demo3 con los tres informes originales.
+  Las instrucciones de recuperación y los resultados están en el README.
+  La integración a `main` requiere una revisión externa. La etiqueta
+  `entrega-2026` permite recuperar el proyecto sin depender de esa revisión.
+
+## Historial de validación
+
+**Checkpoint físico 2026-10-21:** usuario confirma firmware propio, portal Wi-Fi
+corregido, hotspot, LED fijo, mDNS, capture y MJPEG; **60 frames 320×240 en 2,232 s,
+26,88 FPS recibidos** (no YOLO). Rechazo Origin/CSRF superado. Integración de
+software preparada, **365 tests aprobados**; detección física espera la carcasa.
+No cambiar firmware ni calibración. Detalle al final de este registro.
+
 **Resumen 2026-10-10:** primera evaluación de demo3: **6 IN / 4 OUT frente a 6/6**,
 error agregado 16,67%. El archivo entrega 848×476 / 29,964 FPS, no 1280×720.
 Dos OUT se omiten por cajas ensanchadas después de ByteTrack, rechazo de área y
@@ -870,3 +901,245 @@ La regresión completa anterior de auditoría conserva **339 passed in 15.95s**.
   `--cached` sin errores. No se ejecutaron benchmarks ni evaluaciones nuevas.
 - Las referencias internas históricas de los JSON se conservan sin cambios.
   Sin modificaciones de algoritmos o parámetros, commits ni push.
+
+## Renombrado del repositorio — 2026-10-16
+
+- `origin` actualizado al repositorio del proyecto (URL vigente:
+  `https://github.com/andres-4uni/metroflow-apc.git`)
+  para fetch y push; acceso a `main` comprobado con `git ls-remote`.
+- README actualizado con el nombre del proyecto, enlace y comandos de clonación.
+  Conservadas las referencias históricas, el nombre del paquete Python, la
+  carpeta local, el código y las configuraciones. Cambios previos preparados
+  en AGENTS.md y configs/default.yaml excluidos del commit de esta tarea.
+- Primera ejecución: 322 passed / 17 failed por sockets locales bloqueados en
+  sandbox. Repetición con acceso a sockets: `.venv/bin/python -m pytest -q`
+  → **339 passed in 16.02s**. No se modificaron tests ni dependencias.
+- Ejecutados `run_demo.py --help` y `run_demo.py --fake-tracks --max-frames 12`
+  con código 0; demo sintética: 12 frames, sin cámara, YOLO ni imágenes guardadas.
+  Los 11,91 FPS incluyen el ritmo artificial y no son un benchmark de inferencia.
+- GitHub rechazó el push directo a `main` (GH013): la rama está protegida y
+  exige pull request. Se publica el cambio en una rama de documentación
+  para revisión; la integración a `main` queda pendiente del flujo protegido.
+
+## Firmware propio ESP32 — 2026-10-21
+
+- Inspeccionados AGENTS, historial completo de este registro, contexto de hardware,
+  fuentes/configuración Python, decisiones y limitaciones antes de editar.
+  HEAD inicial a774fa4; main local ya estaba un commit por delante. Preservados
+  cambios preparados del usuario en AGENTS/default y documentos locales sin
+  seguimiento. No se modifica producción Python, perfiles ni videos privados.
+- Referencia oficial Arduino-ESP32 3.3.12 preservada desde archivo instalado con
+  SHA-256 verificado contra metadatos del paquete. SSID/password vacíos, manifiesto
+  por archivo, licencia y límite explícito: la versión del binario anterior no
+  quedó registrada. No se copiaron sketches privados ni se leyó/escribió la placa.
+- Firmware independiente con Preferences/WiFi/WebServer del core, AP WPA2 temporal
+  APC-Metro-Setup, formulario en 192.168.4.1, escaneo asíncrono/manual y clave AP
+  aleatoria local ignorada (no mostrada). Nueva red persiste solo tras IP; NVS
+  fallida/candidata inválida conserva anterior. Timeout 25 s, AP 10 min, recuperación
+  por BOOT al soltar 3 s / borrado al soltar ≥10 s, limpieza de STA legada incluida.
+- Cámara oficial JPEG/PSRAM/OV3660 y panel conservados; ruta :81/stream confirmada
+  en fuente, parada segura antes de AP y arranque tras apagar AP/portal. LED21
+  LOW no bloqueante, microSD excluida por compartir CS. mDNS/dns-sd con respaldo
+  IP serial/DHCP, sin logs SSID/clave. Portal enlazado a interfaz AP, validaciones
+  de Host/Origin/token, no-store; sin CORS comodín de video ni cloud/OTA.
+- Compilación real CLI 1.5.1/core 3.3.12, XIAO_ESP32S3, PSRAM=opi, FlashSize=8M,
+  CDCOnBoot=default, PartitionScheme=default_8MB, DebugLevel=none:
+  firmware final **1.086.918 bytes / 3.342.336 (32%)**, globales **72.936 / 327.680
+  (22%)**. Referencia oficial sin claves: **997.618 bytes (29%)**, globales
+  **68.504 (20%)**. Ambos compilados sin errores; no se subieron al dispositivo.
+- Tests nuevos: **12 passed in 2.62s** inicialmente. Política C++17 con warnings
+  como errores: timeouts, ida a setup/reconexión, rollover millis, LED, rebote/BOOT,
+  validación de credenciales. Controlador C++ real con HAL simulada: AP/video
+  excluyentes, Host/Origin/CSRF/interfaz, NUL/clave inválida, persistencia tras IP,
+  fallo de escritura, conservación de anterior y borrado. Preparación valida
+  hashes y clave privada; secretos no se imprimen ni sustituyen accidentalmente.
+- HTTP real solo loopback: formato multipart/boundary/X-Timestamp de Espressif,
+  JPEG sintético en RAM, lectura con StreamSource existente; sin imágenes a disco.
+  CLI `check_stream.py` usa ese mismo camino para la futura prueba física y
+  devuelve solo métricas. Regresión final con sockets locales autorizados:
+  `.venv/bin/python -m pytest -q` → **351 passed in 19.66s**, cero fallos.
+- Comandos manage --help/ports y check_stream --help ejecutados. Un intento del
+  último con Python del sistema falló por falta de PyYAML; corregido al usar
+  `.venv/bin/python`, como indica la guía, sin instalar dependencias ni cambios
+  de producción. No queda fallo local sin resolver. `ports` no encontró XIAO USB:
+  solo puertos Bluetooth/debug; no se intentó upload ni acceso a una IP de cámara.
+- `compileall` y comprobaciones de espacios/enlaces/ausencia de clave AP en
+  archivos publicables sin errores. Demo Python sintética ejecutada: **12 frames,
+  11,92 FPS, IN=0/OUT=0**, sin cámara/YOLO ni grabación; su ritmo es artificial,
+  no benchmark. Primer intento bloqueado por sockets del sandbox, repetido con
+  loopback autorizado y resuelto sin modificar código ni configuraciones.
+- Al preparar el commit, `diff --cached --check` señaló los espacios de contexto
+  vacío obligatorios del archivo unified diff. Resuelto con atributo whitespace
+  acotado a `patches/*.patch`; no se alteró ni se relajó la revisión del C++.
+- Documentación concreta de compilación/USB, casa, iPhone (compatibilidad 2,4 GHz),
+  powerbank, red ausente/cambio/reset, descubrimiento e integración por perfil
+  ignorado; matriz de aceptación **pendiente de usuario con placa**. BOOT/LED,
+  aislamiento por radio, persistencia física/cortes, streaming OV3660, rendimiento
+  y conteo no se declaran verificados por tests simulados o compilación.
+- `configs/default.yaml` conserva hash inicial
+  `978927e6fa59a1a69b0d48734690f7b8d328e2d94853b940313da76f93a465d4`.
+  Fuentes, parámetros de conteo, resultados históricos y medios privados intactos.
+  Compilados/clave quedan ignorados; no se versionan artefactos que los contengan.
+- Commits separados de referencia (`2b03fbc`) y firmware/tests (`706e38c`), más
+  guía/resultados. Rama de entrega `feat/esp32-camera-setup`, creada desde el HEAD
+  local existente (incluye como antecedente a774fa4 de renombrado). Main requiere
+  PR; no se intenta forzar su actualización ni incluir cambios previos preparados.
+  Siguiente: subir por USB y ejecutar la matriz física antes de aceptar sustitución.
+- Push de los tres commits completado a `origin/feat/esp32-camera-setup`, con
+  upstream configurado; main sin modificar. La primera revisión automática lo
+  retuvo por destino no verificado. Se comprobó por el conector GitHub que origin
+  coincide con el repositorio público de la cuenta autenticada, propietaria y
+  administradora; la revisión aceptó el mismo push con esa evidencia, sin cambiar
+  de destino ni incluir artefactos privados. No se ha creado ni fusionado PR.
+
+## Rechazo físico de Guardar Wi-Fi — corrección local, pendiente de hardware (2026-10-21)
+
+- Confirmación del usuario: el firmware propio ya está cargado, AP/portal en
+  192.168.4.1 funcionan y listan hotspot del iPhone. Guardar devuelve «Solicitud
+  inválida; recargar portal»; LED amarillo sigue rápido. Esto confirma descubrimiento
+  de la red, no asociación, clave correcta, persistencia ni streaming de la cámara.
+- HEAD inicial 1eda48a, misma rama feat/esp32-camera-setup. Leídos AGENTS,
+  progreso/contexto previo y código del firmware/tests. Se conservan los cambios
+  preparados de AGENTS/default y el contexto de hardware sin seguimiento.
+- Inspeccionado core instalado Arduino-ESP32 3.3.12: collectHeaders conserva
+  nombres/valores por petición; _parseRequest reconoce Origin y el POST
+  application/x-www-form-urlencoded, _parseArguments decodifica los campos y
+  String.equalsConstantTime compara el token completo. Sin evidencia de defecto
+  en esas funciones. No se modifica el core ni la referencia oficial preservada.
+- Causa local reproducida: reply enviaba Referrer-Policy=no-referrer, que en
+  navegación POST convierte Origin en null según Fetch. Chrome headless con
+  perfil temporal y formulario/cabeceras emitidos por el controlador real devolvió
+  Origin null **con token válido**; la regresión de origen esperado falló antes de
+  corregir (1 passed/1 failed en 6,86 s). No se capturó el POST real del usuario:
+  este mecanismo encaja con su síntoma, sin declararlo confirmado en su placa.
+- Cambiado Referrer-Policy a same-origin. Se mantiene rechazo de Origin null y
+  ajeno, restricción AP/interfaz/cliente/Host, CSP y comparación constante de CSRF.
+  Se recogen Origin y Content-Type, enctype explícito en los dos formularios,
+  tipo no admitido rechazado con 415 y campos ausentes separados de clave vacía.
+- Diagnósticos estáticos en serial/respuesta para cada rechazo: ap_inactive,
+  ap_interface, ap_client, host, origin_null, origin_foreign, post_type,
+  csrf_session/missing/length/mismatch, fields_missing, credentials_encoding/
+  format, busy y nvs_unavailable. POST aceptado informa categorías origin,
+  csrf=ok y form=urlencoded. Nunca imprime token, SSID, claves, cuerpo ni valores
+  de cabeceras recibidas. La contraseña AP local se conserva sin mostrarla.
+- Doble HAL ajustado a collectHeaders/hasArg y renovación de token entre sesiones.
+  Tests del controlador real verifican token válido con origen null/ajeno, tokens
+  ausentes/cortos/distintos/caducados con origen válido, tipos de contenido,
+  parámetros charset, campos ausentes, Origin ausente y puerto explícito 80,
+  además de persistencia/recuperación previas y ausencia de secretos en logs.
+- Nuevas pruebas Chrome/loopback: política antigua reproduce null; política actual
+  envía origen local. Token de formulario intacto; SSID UTF-8 y signos + & = %
+  llegan correctamente codificados. Datos exclusivamente sintéticos, sin perfil
+  personal, imágenes ni conexión a la cámara. El POST lo decodifica el servidor
+  del Mac; **no sustituye ejecutar el parser WebServer en hardware**.
+- Pruebas de firmware: **14 passed in 6.94s**. Tras añadir comprobación exacta del
+  token de navegador, regresión final `.venv/bin/python -m pytest -q` con sockets
+  loopback/Chrome autorizados: **353 passed in 23.12s**, cero fallos. Dos tests
+  Chrome pueden omitirse en equipos sin navegador instalado; aquí sí se ejecutaron.
+- Compilación real `python3 firmware/esp32-camera/tools/manage.py build` correcta:
+  **1.087.606 bytes (32% de 3.342.336)**, globales **72.936 (22% de 327.680)**.
+  XIAO ESP32S3, OPI PSRAM, 8MB, CDC enabled, default_8MB y DebugLevel none
+  conservados. Sin dependencias nuevas ni cambios de cámara/stream/contador.
+- compileall, diff --check y revisión de artefactos privados realizadas. `ports`
+  no detecta XIAO USB (solo Bluetooth/debug). No se intentó upload/monitor ni se
+  modificó NVS o la placa. La guía entrega comandos exactos y advierte que
+  /dev/cu.usbmodem1101 es el puerto anterior, a sustituir si aparece otro.
+- **Siguiente requerido:** usuario carga por USB, abre página nueva del portal y
+  repite Guardar. Confirmar post=accepted, intento de red, IP, LED fijo y cierre AP;
+  luego panel/MJPEG/persistencia. Si falla, compartir solo código reject=... o
+  estados sin secretos. **No se declara resuelto el problema físico.**
+
+## Checkpoint físico confirmado por el usuario — 2026-10-21
+
+- Nueva evidencia comunicada por el usuario, no ejecutada nuevamente por el agente:
+  Seeed XIAO ESP32S3 Sense + OV3660, firmware propio instalado, portal
+  APC-Metro-Setup funcional tras corregir Origin/CSRF, asociación al hotspot
+  del iPhone y LED amarillo fijo. Mac resuelve apc-metro.local; /capture y
+  http://apc-metro.local:81/stream funcionales.
+- check_stream.py: **60 frames, 320×240, 2,232 segundos, 26,88 FPS recibidos**.
+  Usa StreamSource real: recepción/decodificación, no medición de YOLO/ByteTrack,
+  conteo, dashboard, latencia ni tasa sostenida. Sin imágenes ni credenciales.
+- Este checkpoint supera el rechazo físico de Guardar y los pendientes anteriores
+  de mDNS/capture/stream en esa red. No extiende la validación a reinicios/NVS,
+  otras redes, BOOT, autonomía, temperatura ni precisión de conteo.
+- Releídos AGENTS, contexto, firmware README, README y código de fuente/config/
+  detector/demo/dashboard. Estado inicial 56b2f4d; se conservan cambios locales
+  preparados de AGENTS/default. El contexto de hardware no estaba versionado;
+  se incorpora expresamente al checkpoint solicitado, conservando el historial.
+- Antes de implementar: StreamSource ya abre HTTP/MJPEG mediante FFmpeg; no precisa
+  adaptador, cambio de transporte ni firmware. Tests existentes de fuentes,
+  firmware/check_stream y dashboard con solo loopback: **36 passed in 8.69s**.
+  No hubo acceso a la cámara ni nuevos resultados físicos.
+- **Restricción:** carcasa en preparación. Registrar checkpoint y preparar software/
+  comandos sin requerir detección física ni alterar calibración. Firmware protegido
+  contra cambios. Siguiente: perfil ESP32, verificación sintética y métricas separadas.
+
+## Integración ESP32 preparada en software — 2026-10-21
+
+- Checkpoint documental creado primero en **8154445**, sin incluir cambios
+  preparados de AGENTS/default. Firmware validado sin modificar ni recompilar;
+  tampoco se ejecutó monitor, upload, resolución mDNS ni acceso a la cámara.
+  Carcasa pendiente respetada: no se solicitan nuevas pruebas físicas ahora.
+- Confirmado que StreamSource/FFmpeg ya soporta el MJPEG requerido; se reutilizan
+  fuente, selección, contador, overlay, publisher y dashboard. Ningún cambio en
+  fuentes anteriores, firmware, calibración, geometría, filtros, tracker o dependencias.
+- Nuevo perfil optativo `configs/esp32-demo.yaml`, URL
+  `http://apc-metro.local:81/stream`, timeouts existentes, YOLOv8n CPU/ByteTrack
+  320/.35/stride1. Cajas/IDs/estelas y MJPEG en loopback, publicación 10 FPS.
+  CountingConfig sin ajuste físico, línea/banda ocultas y conteos provisionales.
+  Sustitución por IP en copia local documentada, con mismo perfil para productor/panel.
+- --metrics optativo en run_demo para stream/webcam: capture_fps estimado por
+  índices/timestamps del hilo de captura, inference_fps por inferencias completadas
+  y reloj monotónico, medias YOLO/ByteTrack usando last_timings ya existente,
+  reemplazos de cola y saltos por stride separados. Solo acumuladores numéricos,
+  stderr periódico + resumen stdout, sin URLs/IDs/frames. Telemetría/API/dashboard
+  conservan contratos; fps histórico sigue siendo promedio del pipeline.
+- Unitarios con reloj/índices controlados verifican cola descartada, stride,
+  tasas independientes, medias, ventana insuficiente y reloj de captura inválido.
+  Integración HTTP real solo loopback con multipart/boundary/X-Timestamp de
+  Espressif, frames negros 320×240 en RAM: origen reconocido por StreamSource.
+- Prueba con PersonDetector real y respuesta de tracking simulada produce 1 IN /
+  1 OUT, ocupación final 0, cajas/ID/estelas. Contador/overlay/MJPEG/publicador/API
+  reales. AppTest consulta esa API real: video listo, telemetría, métricas,
+  fuente HTTP/RTSP y controles presentes, sin errores ni revisión de calibración
+  modificada por lectura; YAML temporal intacto. No es precisión con personas.
+- Smoke separado: pesos YOLOv8n locales disponibles, tres inferencias reales CPU
+  sobre MJPEG sintético negro, ByteTrack real instanciado y tiempo de inferencia
+  positivo. No se descargaron pesos ni se usaron imágenes con personas. Esta prueba
+  certifica ejecución sobre HTTP, no detección física, recall o identidad de pasajeros.
+- Nuevas pruebas pertinentes: **12 passed in 4.76s**. Fuentes anteriores, detector,
+  dashboard, calibración y firmware cubiertos por regresión completa:
+  `.venv/bin/python -m pytest -q` con loopback/Chrome autorizados → **365 passed
+  in 25.10s**, sin fallos ni omisiones en este Mac. run_demo --help y compileall
+  ejecutados; diff --check sin errores. No quedó software sin resolver.
+- Comparación SHA-256 contra baseline inicial: todos los archivos de firmware
+  (excepto README autorizado), AGENTS y configuraciones preexistentes idénticos.
+  Sin lectura/copia/modificación de videos privados ni persistencia de imágenes.
+  El chequeo inicial del checkpoint detectó espacios finales del Markdown de
+  contexto; retirados antes de su commit, sin cambio de evidencia ni código.
+- README y guía de firmware actualizados con arranque/red, perfil único,
+  sustitución por IP, dashboard local y métricas con límites de reloj/ventana.
+  **Pendiente tras carcasa:** detecciones/IDs reales, FPS bajo carga, latencia,
+  estabilidad y encuadre. Calibración/precisión de conteo requieren una etapa
+  posterior con referencia manual; no se declaran resueltas por estos tests.
+
+## Nombre MetroFlow APC — 2026-11-16
+
+- Repositorio renombrado desde la configuración de GitHub a
+  **andres-4uni/metroflow-apc**; nombre y URL nuevos comprobados en el navegador.
+  `origin` actualizado para fetch/push y acceso confirmado con `git ls-remote`.
+- README, clonación, enlaces y contexto de hardware actualizados. Dashboard con
+  **MetroFlow APC** en el título de pestaña, cabecera y título visible. Búsqueda
+  global sin referencias restantes a la marca anterior en los archivos del proyecto;
+  el historial Git se conserva. Decisión de nombre registrada en DECISIONS.
+- Primera suite dentro del sandbox: 342 aprobadas, 21 fallidas y 2 errores;
+  las pruebas HTTP no podían abrir sockets locales. Repetición con sockets
+  autorizados: **364 passed, 1 failed in 35.17s**. El fallo restante es previo:
+  `test_esp32_profile_keeps_calibration_and_selects_existing_stream_without_opening`
+  espera la URL mDNS versionada, pero el perfil local ya usa una IP. Se conserva
+  esa edición del usuario, al igual que AGENTS.md y configs/default.yaml.
+- AppTest ejecutado además con servicios simulados: título y cabecera MetroFlow
+  comprobados, sin excepciones. `run_demo.py --help` y `git diff --check` correctos.
+  Sin nuevas dependencias ni cambios en conteo, firmware o calibración.
+- Siguiente: continuar la demo ESP32 con el perfil local existente; la diferencia
+  entre ese perfil y el esperado por el test sigue pendiente fuera de este renombrado.

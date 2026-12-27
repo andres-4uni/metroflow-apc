@@ -1,5 +1,18 @@
 # Decisiones
 
+## Nombre del proyecto y repositorio — 2026-11-16
+
+- La marca visible pasa a **MetroFlow APC** y el repositorio GitHub usa el nombre
+  `metroflow-apc`, con URL `https://github.com/andres-4uni/metroflow-apc.git`.
+- README, comandos de clonación, enlaces y referencias documentales usan ese
+  nombre. El dashboard lo muestra en el título de la pestaña y en su cabecera.
+- Se conservan el nombre de distribución Python `apc-metro`, el módulo `apc` y
+  los identificadores/AP del firmware validado: son interfaces técnicas que no
+  contienen la marca reemplazada. No se altera lógica, configuración ni calibración.
+- La carpeta local existente no se renombra; conserva las rutas del entorno
+  virtual y de los archivos locales ignorados. Los clones nuevos usan el nombre
+  `metroflow-apc`.
+
 ## Hito 1 — 2026-09-30
 - Usar la raíz existente como `apc-metro/`, sin duplicar carpetas.
 - Configuración con dataclasses y YAML seguro; rutas relativas al padre de la
@@ -407,3 +420,141 @@
 - Conservar cada JSON byte por byte. Sus rutas internas anteriores son evidencia
   histórica y permanecen intactas; los enlaces y comandos Markdown usan las rutas
   nuevas. No hay referencias anteriores en scripts, configuraciones ni tests.
+
+## Firmware de cámara independiente — 2026-10-21
+
+- Mantener el proyecto Python y sus configuraciones intactos. El firmware vive
+  en `firmware/esp32-camera`; no añadir dependencias Python ni cambiar StreamSource.
+  El diagnóstico optativo abre el endpoint mediante esa clase existente y solo
+  informa números; no graba, muestra ni transmite imágenes fuera de la LAN.
+- Fijar Arduino-ESP32 **3.3.12**, versión instalada, y placa XIAO ESP32S3 con
+  OPI PSRAM, 8MB, CDC habilitado y particiones default_8MB. No usar PlatformIO:
+  Arduino CLI ya está instalado y permite reproducir las opciones validadas
+  sin introducir otra plataforma/core. CLI rechaza un core seleccionado distinto.
+- Preservar fuente oficial en vendor y hashes del archivo oficial descargado.
+  Eliminar del `.ino` las dos credenciales, sin copiar sketches privados. No se
+  registró la versión exacta del binario grabado antes: la referencia 3.3.12 es
+  reproducible, pero no se afirma que sea idéntica a ese binario. No flashear en
+  esta sesión sin placa disponible; el ejemplo actual permanece en el dispositivo.
+- Preferir **Preferences + WiFi + WebServer**, incluidas en el core, a WiFiManager.
+  Solo se requiere una red, selección por escaneo y formulario por IP; un gestor
+  externo/captive DNS añadiría compatibilidad/dependencias innecesarias. Guardar
+  una pareja completa como blob versionado NVS **solo después de obtener IP**;
+  un fallo de asociación o de escritura conserva la red anterior. Wi-Fi del
+  core usa almacenamiento RAM para no persistir candidatas inválidas.
+- AP WPA2 `APC-Metro-Setup`, IP fija 192.168.4.1, clave aleatoria de 128 bits
+  generada localmente, ignorada y con permisos 600; sin clave universal publicada.
+  La clave AP se incorpora al binario, las de redes se introducen únicamente por
+  POST local y quedan en NVS. No imprimir SSID/clave por serial. Binarios/cachés
+  generados son privados; hashes de integridad no sustituyen protección de flash.
+- Timeout de asociación de 25 s; sesión AP de 10 min. Con red previa, al expirar
+  vuelve a intentar; sin ella apaga radio hasta BOOT/encendido. Si falla una nueva
+  red vuelve al portal sin borrar la anterior. Durante asociación candidata hay
+  AP+STA; el WebServer está enlazado a la IP AP, y además comprueba interfaz,
+  subnet de cliente, Host, Origin y token de POST. Se detiene la cámara antes de
+  crear AP y se cierra portal/AP antes de arrancar video en STA.
+- Mantener panel oficial en 80 y multipart MJPEG `/stream` en 81. Parche mínimo
+  para detener/reiniciar ambos httpd, terminar lectores y liberar filtro; aplicar
+  con hashes y contexto exactos sobre una copia ignorada. Timeout HTTP de 2 s y
+  reintento de arranque HTTP cada 10 s. Conservar JPEG/PSRAM/grab/OV3660/QVGA y
+  Wi-Fi sin sleep; retirar CORS comodín, añadir no-store donde se servían imágenes.
+  Mantener controles oficiales y contrato OpenCV, sin añadir autenticación al video.
+- BOOT/GPIO0 se lee INPUT_PULLUP solo durante ejecución, con debounce de 50 ms,
+  armado tras observarlo libre y acción al soltar: 3–9 s abre setup, ≥10 s borra
+  NVS propia y antigua configuración STA en flash. Sin reboot, escritura de GPIO0
+  ni eFuses. El strapping ROM al mantener BOOT en reset es inevitable y se
+  documenta; no declarar verificado el comportamiento físico con tests simulados.
+- GPIO21 activo LOW: alternancia 600 ms buscando / 120 ms en setup y candidata /
+  fijo con IP. Sin delay ni espera activa de conexión. Comparte CS microSD según
+  Seeed: excluir SD de este firmware. LED informa red, errores de cámara por serial.
+- Anunciar hostname apc-metro y servicios Bonjour HTTP + `_apc-camera._tcp` con
+  ruta/puerto. Descubrimiento Mac mediante dns-sd; respaldo por IP serial y leases
+  DHCP/reserva del router. No escanear redes/IP ni suponer mDNS operativo en hotspot.
+- Pruebas: ejecutar política C++ y controlador real con HAL simulada (aislamiento,
+  NVS fallida, candidatos y recuperación), build nuevo/referencia y MJPEG HTTP
+  sintético leído por StreamSource, además de regresión Python completa. La matriz
+  física casa/iPhone/powerbank/BOOT/red ausente queda explícitamente pendiente.
+  No certificar FPS físicos ni precisión de conteo a partir de estas pruebas.
+
+## Rechazo del POST de configuración — 2026-10-21
+
+- El usuario confirma AP/portal y escaneo del hotspot del iPhone en hardware;
+  Guardar devuelve el rechazo genérico previo y LED sigue rápido. El rechazo
+  sucede antes de WiFi.begin/NVS: no atribuirlo a la contraseña ni a iPhone.
+- Reproducido con formulario/cabeceras del controlador C++ real servido en
+  loopback y Chrome headless con perfil temporal: no-referrer produce Origin
+  null con el token correcto. Una regresión falló antes de corregir y pasa
+  tras cambiar solo esa política a same-origin. Fuente normativa:
+  [Fetch, append a request Origin header](https://fetch.spec.whatwg.org/#append-a-request-origin-header).
+- No aceptar Origin null ni omitir CSRF. Same-origin conserva Origin local en
+  el POST y no comparte Referer con sitios externos. Origin ausente sigue
+  admitido únicamente con AP, cliente, Host y CSRF válidos, igual que antes.
+- Revisado WebServer 3.3.12 instalado: collectHeaders copia los nombres,
+  _parseRequest recolecta Origin y Content-Type y _parseArguments decodifica
+  URL-encoded antes del handler. No se detectó evidencia de fallo del parser.
+  Recolectar ambos encabezados, declarar enctype en los dos formularios y
+  rechazar tipos no admitidos (415) y campos requeridos ausentes (400).
+- Diagnóstico por código fijo para origen nulo/ajeno, token ausente/longitud/
+  diferencia/sesión, tipo POST, campos, interfaz/cliente/Host, NVS y operación
+  pendiente. Respuesta/serial no muestran token, campos ni cabeceras recibidas;
+  la aceptación muestra solo categoría de origen, csrf=ok y form=urlencoded.
+- El doble HAL anterior no podía detectar la semántica del navegador: ahora
+  los tests usan Chrome real con el HTML/cabeceras emitidos por el controlador,
+  y el doble respeta collectHeaders/hasArg y cambia token entre sesiones. Se
+  comprueban orígenes inválidos con token válido y tokens inválidos con origen
+  válido, sin debilitar las validaciones. Chrome es una prueba adicional local;
+  no se añade dependencia de runtime ni se garantiza su presencia en otros equipos.
+- No subir por USB automáticamente: entregar binario recompilado y comandos;
+  no hay puerto XIAO presente durante esta corrección. Conservar clave AP/NVS,
+  configuración de cámara y defaults Python. La aceptación física sigue abierta.
+
+## Checkpoint de cámara y alcance mientras falta carcasa — 2026-10-21
+
+- Aceptar la confirmación física del usuario como evidencia atribuida: portal
+  corregido, hotspot, LED fijo, mDNS, capture y MJPEG con StreamSource, 60 frames
+  320×240 en 2,232 s / 26,88 FPS de recepción. El agente no repite ni infiere
+  detección/conteo/latencia a partir de esa medición. El rechazo de Guardar queda
+  superado por esta prueba posterior; los registros previos son históricos.
+- Conservar firmware validado, defaults y calibraciones existentes. Preparar
+  perfil/pipeline sobre HTTP sintético en el Mac; no abrir apc-metro.local ni
+  requerir pruebas físicas hasta disponer de carcasa. La precisión continúa
+  pendiente. Versionar el contexto solicitado, sin cambios locales ajenos.
+
+## Integración de software ESP32 sin cambiar transporte — 2026-10-21
+
+- Reutilizar StreamSource/FFmpeg/create_source y el productor/overlay/publicador/
+  dashboard existentes. La prueba física de check_stream ya recorrió esa fuente;
+  HTTP sintético confirma el pipeline sin nuevo adaptador ni reconexión especial.
+  No tocar firmware, configuración de conteo, algoritmo ni dependencias.
+- Perfil optativo configs/esp32-demo.yaml, endpoint mDNS y sustitución por IP en
+  copia local. YOLOv8n/ByteTrack/320/.35/stride1 y CountingConfig predeterminados,
+  sin copiar calibraciones históricas. Cajas/IDs/estelas y video en loopback;
+  ocultar línea/banda sin ajustar su geometría. Conteos provisionales visibles.
+- Los FPS previos mezclan fuente/pipeline: añadir únicamente --metrics optativo
+  a run_demo para stream/webcam, sin cambiar esquema de telemetría ni dashboard.
+  Acumuladores numéricos con índices/timestamps ya emitidos por ThreadedSource:
+  estimar recepción por delta índice/tiempo, incluyendo reemplazos entre extremos;
+  inferencias completadas por pared monotónica y tiempos ya expuestos por detector.
+  No instrumentar ni modificar captura/tracking. Sin warmup, primera inferencia
+  incluida y sin cierre de servicios; documentar sesgo de reloj Unix y colas.
+- No usar el benchmark de archivos como si midiera toda la captura Wi-Fi. Mantener
+  check_stream como medición aislada y --metrics durante APC, con un único lector
+  de cámara. max_fps del overlay limita publicación, no captura/inferencia.
+- Verificación local: MJPEG multipart de formato Espressif, 320×240 sintético,
+  CPU YOLO/ByteTrack reales sobre negro (sin afirmar personas detectadas), y otra
+  prueba con respuestas de tracking simuladas para cruces/cajas/estelas conocidos,
+  API y AppTest reales. No escribir frames ni consultar la cámara física.
+
+## Cierre del semestre — 2026-12-27
+
+- Publicar la entrega desde la rama que contiene el firmware y el último
+  dashboard. Conservar la etiqueta `entrega-2026` para recuperar esa versión
+  independientemente de la revisión que exige `main`.
+- Mantener el perfil ESP32 compartido con mDNS y la geometría provisional oculta.
+  La IP asignada por el hotspot y la opción de mostrar línea y banda quedan en
+  `data/esp32-demo.yaml`, una copia local ignorada. El diagnóstico de conteo
+  sigue apagado por defecto mediante `DebugConfig`.
+- Excluir del repositorio público los videos, la clave del portal, los binarios
+  que la contienen y los diagnósticos locales por fotograma. Conservar los
+  resultados agregados de demo3 y facilitar una prueba con cruces simulados.
+  La reproducción de la demo no requiere los archivos personales del semestre.
