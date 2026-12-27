@@ -1,5 +1,20 @@
 # Progreso
 
+## Cierre del semestre — 2026-12-27
+
+- La versión más reciente estaba en `feat/esp32-camera-setup`. La entrega
+  conserva ese historial, incluido el cambio de nombre a MetroFlow APC.
+- Se guardaron los ajustes pendientes de las instrucciones y del YAML general.
+  La IP del hotspot y las guías visibles del ensayo pasaron a una copia local
+  ignorada. El perfil compartido vuelve a pasar la prueba de integración ESP32.
+- `.venv/bin/python -m pytest -q` completó **365 pruebas** en 34,71 s con los
+  pesos locales, el servidor HTTP de prueba y los ensayos de firmware en el Mac.
+  No se conectó la placa. Los límites de la validación física siguen vigentes.
+- El siguiente paso es verificar la instalación desde una copia limpia y publicar
+  la etiqueta y la solicitud de incorporación a la rama protegida.
+
+## Historial de validación
+
 **Checkpoint físico 2026-10-21:** usuario confirma firmware propio, portal Wi-Fi
 corregido, hotspot, LED fijo, mDNS, capture y MJPEG; **60 frames 320×240 en 2,232 s,
 26,88 FPS recibidos** (no YOLO). Rechazo Origin/CSRF superado. Integración de

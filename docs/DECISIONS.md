@@ -544,3 +544,17 @@
   CPU YOLO/ByteTrack reales sobre negro (sin afirmar personas detectadas), y otra
   prueba con respuestas de tracking simuladas para cruces/cajas/estelas conocidos,
   API y AppTest reales. No escribir frames ni consultar la cámara física.
+
+## Cierre del semestre — 2026-12-27
+
+- Publicar la entrega desde la rama que contiene el firmware y el último
+  dashboard. Conservar la etiqueta `entrega-2026` para recuperar esa versión
+  independientemente de la revisión que exige `main`.
+- Mantener el perfil ESP32 compartido con mDNS y la geometría provisional oculta.
+  La IP asignada por el hotspot y la opción de mostrar línea y banda quedan en
+  `data/esp32-demo.yaml`, una copia local ignorada. El diagnóstico de conteo
+  sigue apagado por defecto mediante `DebugConfig`.
+- Excluir del repositorio público los videos, la clave del portal, los binarios
+  que la contienen y los diagnósticos locales por fotograma. Conservar los
+  resultados agregados de demo3 y facilitar una prueba con cruces simulados.
+  La reproducción de la demo no requiere los archivos personales del semestre.
