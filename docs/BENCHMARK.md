@@ -28,6 +28,39 @@ y validar el conteo; la velocidad suficiente no demuestra precisión.
 - No se guardan frames, imágenes, rostros, boxes ni IDs en los resultados. Solo
   estadísticas numéricas y metadatos técnicos; el JPEG optativo vive en RAM.
 
+## Recrear el AVI sintético
+
+Esta entrada de prueba contiene un rectángulo sobre fondo negro. El siguiente
+ejemplo solo genera figuras geométricas y deja intacto un archivo preexistente.
+Ejecutarlo desde la raíz del repositorio con el entorno de Python activo.
+
+```sh
+python - <<'PY'
+from pathlib import Path
+import cv2
+import numpy as np
+
+path = Path("data/demo.avi")
+path.parent.mkdir(exist_ok=True)
+if path.exists() or path.is_symlink():
+    raise SystemExit(f"Ya existe {path}")
+writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), 20, (640, 480))
+if not writer.isOpened():
+    raise SystemExit("No se pudo crear el AVI con MJPG")
+try:
+    for y in range(0, 320, 4):
+        frame = np.zeros((480, 640, 3), dtype=np.uint8)
+        cv2.rectangle(frame, (240, y), (340, y + 100), (100, 150, 200), -1)
+        writer.write(frame)
+finally:
+    writer.release()
+PY
+```
+
+Con los pesos instalados, `python scripts/run_demo.py` debe procesar 80 frames
+y terminar con cero entradas y salidas. Para probar cruces conocidos use
+`python scripts/run_demo.py --fake-tracks --max-frames 120`.
+
 ## Método reproducible
 
 ```sh

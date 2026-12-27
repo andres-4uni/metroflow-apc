@@ -10,8 +10,18 @@
 - `.venv/bin/python -m pytest -q` completó **365 pruebas** en 34,71 s con los
   pesos locales, el servidor HTTP de prueba y los ensayos de firmware en el Mac.
   No se conectó la placa. Los límites de la validación física siguen vigentes.
-- El siguiente paso es verificar la instalación desde una copia limpia y publicar
-  la etiqueta y la solicitud de incorporación a la rama protegida.
+- Se clonó la rama publicada en GitHub en un directorio vacío. Se descargaron
+  Python 3.11.15, las dependencias de `requirements-lock.txt` y los pesos oficiales
+  de YOLOv8n. `uv pip check` confirmó 63 paquetes compatibles. La suite completa
+  en esa copia dio **365 pruebas aprobadas en 27,85 s**, sin omisiones.
+- La simulación de 120 frames terminó con 1 entrada, 1 salida y ocupación 0.
+  Se verificaron el arranque de Streamlit, la telemetría y la vista MJPEG local.
+  El AVI recreado tiene el mismo SHA-256 que el sintético histórico. YOLO y
+  ByteTrack procesaron sus 80 frames sin cruces, como se esperaba.
+- Se contrastó el resumen agregado de demo3 con los tres informes originales.
+  Las instrucciones de recuperación y los resultados están en el README.
+  La integración a `main` requiere una revisión externa. La etiqueta
+  `entrega-2026` permite recuperar el proyecto sin depender de esa revisión.
 
 ## Historial de validación
 
